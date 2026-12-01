@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Page not found · Jio Oh</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23426454'/%3E%3Ctext x='32' y='43' font-family='Arial,sans-serif' font-size='31' font-weight='700' text-anchor='middle' fill='white'%3EJO%3C/text%3E%3C/svg%3E">
+  <!-- 없는 주소로 들어왔을 때 GitHub Pages가 보여주는 페이지입니다.
+       /publications/ 처럼 끝에 /가 붙었거나, editor.html에서 새 탭을 켰는데 그 탭의 .html 파일이 아직 없으면
+       해당 탭으로 보내 줍니다. 그 밖의 주소에는 아래 안내를 보여줍니다. -->
+  <script src="/content.js"></script>
+  <script>
+    (() => {
+      let name = location.pathname.replace(/\/+$/, "").split("/").pop() || "";
+      try { name = decodeURIComponent(name); } catch (_) {}
+      name = name.replace(/\.html$/i, "");
+      const sections = (window.SITE && window.SITE.sections) || [];
+      if (sections.some(section => section.id === name && section.visible !== false)) location.replace("/" + (location.hash || "#" + name));
+    })();
+  </script>
+  <link rel="stylesheet" href="/theme.css">
+  <style>
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--paper, #fff); color: #222; }
+    main { padding: 32px; text-align: center; }
+    h1 { margin: 0 0 8px; font-size: 1.6rem; }
+    p { margin: 0; color: #555; }
+    a { color: var(--accent, #843a43); }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Page not found</h1>
+    <p>This page doesn't exist. <a href="/">Go to Jio Oh's homepage</a>.</p>
+  </main>
+</body>
+</html>
