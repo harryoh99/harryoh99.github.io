@@ -41,9 +41,41 @@
   setMeta('meta[property="og:url"]', "content", s.meta.url);
   setMeta('link[rel="canonical"]', "href", s.meta.url);
 
+  // 탭 주소: 웹(http/https)에서는 /publications 같은 실제 경로를 쓰고,
+  // editor.html 미리보기나 로컬 파일(file://)에서는 예전처럼 #publications를 씁니다.
+  // 예전 링크(/#publications)로 들어오면 /publications로 바꿔 줍니다.
+  const pathMode = /^https?:$/.test(location.protocol) && !window.JIO_PREVIEW;
+  const viewIds = new Set(tabSections.map(section => section.id));
+  const routeBase = (() => {
+    const [, dir = "/", file = ""] = location.pathname.match(/^(.*\/)([^/]*)$/) || [];
+    return { dir, suffix: /\.html$/i.test(file) ? ".html" : "" };
+  })();
+  const viewFromPath = () => {
+    let name = location.pathname.split("/").pop() || "";
+    try { name = decodeURIComponent(name); } catch (_) {}
+    name = name.replace(/\.html$/i, "");
+    return viewIds.has(name) ? name : "about";
+  };
+  const viewUrl = (view, anchor = "") => {
+    if (!pathMode) return "#" + (anchor || view);
+    const path = routeBase.dir + (view === "about" ? "" : encodeURIComponent(view) + routeBase.suffix);
+    return path + (anchor ? "#" + encodeURIComponent(anchor) : "");
+  };
+  function updateViewMeta(view) {
+    const section = tabSections.find(x => x.id === view);
+    const title = section ? `${section.navLabel || section.title} · ${s.meta.title}` : s.meta.title;
+    document.title = title;
+    setMeta('meta[property="og:title"]', "content", title);
+    if (!pathMode || !s.meta.url) return;
+    let url = s.meta.url;
+    try { url = new URL(view === "about" ? "" : view, s.meta.url).href; } catch (_) {}
+    setMeta('meta[property="og:url"]', "content", url);
+    setMeta('link[rel="canonical"]', "href", url);
+  }
+
   document.getElementById("header").innerHTML = `<div class="header-inner">
     <div class="identity">
-      <h1 id="name">${link(p.name, '#about', 'brand')}</h1>
+      <h1 id="name"><a href="${esc(viewUrl("about"))}" class="brand" data-view-link="about">${esc(p.name)}</a></h1>
       <p class="identity-role"><span>${esc(p.role)}</span><span>${esc(p.affiliation)}</span></p>
     </div>
     <figure class="profile-photo"><div class="portrait-frame"><img src="${esc(imageUrl(p.portrait))}" alt="${esc(p.portraitAlt)}" width="1280" height="1201" fetchpriority="high"></div>${p.portraitCaption ? `<figcaption class="photo-caption">${esc(p.portraitCaption)}</figcaption>` : ''}</figure>
@@ -51,7 +83,7 @@
       <div class="profile-meta">${link(p.lab, p.labUrl, 'lab')}<span class="location">${esc(p.location)}</span>${link(p.email, `mailto:${p.email}`)}</div>
       <div class="profile-links" aria-label="Academic and social profiles">${(p.links || []).map(i => link(i.label, i.url)).join('')}${p.cv?.url ? link(p.cv.label || 'CV', p.cv.url, 'cv-link') : ''}</div>
     </div>
-    <nav class="nav" id="navigation" role="tablist" aria-orientation="vertical" aria-label="Profile sections"><a href="#about" id="tab-about" role="tab" aria-controls="view-about" aria-selected="true">About</a>${tabSections.filter(x => x.nav !== false).map(x => `<a href="#${x.id}" id="tab-${x.id}" role="tab" aria-controls="${x.id}" aria-selected="false" tabindex="-1">${esc(x.navLabel || x.title)}</a>`).join('')}</nav>
+    <nav class="nav" id="navigation" role="tablist" aria-orientation="vertical" aria-label="Profile sections"><a href="${esc(viewUrl("about"))}" data-view-link="about" id="tab-about" role="tab" aria-controls="view-about" aria-selected="true">About</a>${tabSections.filter(x => x.nav !== false).map(x => `<a href="${esc(viewUrl(x.id))}" data-view-link="${x.id}" id="tab-${x.id}" role="tab" aria-controls="${x.id}" aria-selected="false" tabindex="-1">${esc(x.navLabel || x.title)}</a>`).join('')}</nav>
   </div>`;
 
   function highlights() {
@@ -160,24 +192,33 @@
   narrowNav.addEventListener('change', orientNav);
   const navLinks = [...nav.querySelectorAll('[role="tab"]')];
   const panels = [...document.querySelectorAll('[role="tabpanel"][data-view]')];
-  let currentView = 'about';
+  let currentView = pathMode ? viewFromPath() : 'about';
   function navigate(fragment = '#about', options = {}) {
     let id;
     try { id = decodeURIComponent(fragment.replace(/^#/,'')); } catch (_) { id = 'about'; }
     const target = document.getElementById(id);
     const panel = target?.closest('[data-view]');
-    const view = ['top','main'].includes(id) ? currentView : panel?.dataset.view || 'about';
+    const keepView = ['top','main'].includes(id);
+    const view = keepView ? currentView : panel?.dataset.view || (target ? 'about' : options.fallbackView || 'about');
     currentView = view;
     panels.forEach(item => { item.hidden = item.dataset.view !== view; });
     navLinks.forEach(tab => {
-      const selected = tab.getAttribute('href') === '#'+view;
+      const selected = tab.dataset.viewLink === view;
       tab.setAttribute('aria-selected',String(selected));
       tab.tabIndex = selected ? 0 : -1;
     });
     document.body.dataset.activeView = view;
+    updateViewMeta(view);
     fitNews();
     fitHighlights();
-    if(options.history !== false && !window.JIO_PREVIEW && location.hash !== fragment) history.pushState(null,'',fragment);
+    if(options.history !== false && !window.JIO_PREVIEW) {
+      if(pathMode) {
+        if(!keepView) {
+          const url = viewUrl(view, target && target !== panel && id !== 'about' ? id : '');
+          if(location.pathname + location.hash !== url) history[options.replace ? 'replaceState' : 'pushState'](null,'',url);
+        }
+      } else if(location.hash !== fragment) history.pushState(null,'',fragment);
+    }
     if(options.scroll !== false) {
       if(target && panel && target !== panel && id !== 'about') target.scrollIntoView({behavior:'instant',block:'start'});
       else window.scrollTo({top:0,behavior:'instant'});
@@ -185,10 +226,10 @@
     window.dispatchEvent(new CustomEvent('jio:viewchange',{detail:{view,hash:fragment}}));
   }
   document.addEventListener('click',event => {
-    const anchor = event.target.closest('a[href^="#"]');
+    const anchor = event.target.closest('a[href^="#"], a[data-view-link]');
     if(!anchor || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    navigate(anchor.getAttribute('href'));
+    navigate(anchor.dataset.viewLink ? '#'+anchor.dataset.viewLink : anchor.getAttribute('href'));
   });
   nav.addEventListener('keydown',event => {
     if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(event.key)) return;
@@ -197,9 +238,15 @@
     event.preventDefault();
     const next = event.key === 'Home' ? 0 : event.key === 'End' ? navLinks.length-1 : (index+(['ArrowRight','ArrowDown'].includes(event.key)?1:-1)+navLinks.length)%navLinks.length;
     navLinks[next].focus();
-    navigate(navLinks[next].getAttribute('href'));
+    navigate('#'+navLinks[next].dataset.viewLink);
   });
-  window.addEventListener('hashchange',()=>navigate(location.hash || '#about',{history:false}));
   window.JIO_NAVIGATE = navigate;
-  navigate(location.hash || '#about',{history:false,scroll:Boolean(location.hash)});
+  if(pathMode) {
+    const fromLocation = options => navigate(location.hash || '#'+viewFromPath(),{fallbackView:viewFromPath(),...options});
+    window.addEventListener('popstate',()=>fromLocation({history:false}));
+    fromLocation({replace:true,scroll:Boolean(location.hash)});
+  } else {
+    window.addEventListener('hashchange',()=>navigate(location.hash || '#about',{history:false}));
+    navigate(location.hash || '#about',{history:false,scroll:Boolean(location.hash)});
+  }
 })();
