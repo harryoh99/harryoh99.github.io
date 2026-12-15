@@ -93,11 +93,13 @@
     if (!entries.length) return '';
     const limit=Math.max(0,Math.floor(Number(layout.highlightsVisible ?? 5)));
     const scrollable=limit>0 && entries.length>limit;
-    return `<div class="intro-highlights" aria-label="Internships and collaborations"><h2>${esc(p.highlightsTitle || 'Internships & collaborations')}</h2><div class="highlights-scroll"${scrollable ? ' tabindex="0" role="region" aria-label="Internships and collaborations; scroll for earlier experience"' : ''}><ul>${entries.map(entry => {
+    const row = entry => {
       const institution = experienceById.get(entry.experienceId);
       const papers = (entry.publicationIds || []).map(id => papersById.get(id)).filter(Boolean);
       return `<li class="highlight-row"><div class="highlight-institution">${institution?.image ? `<img src="${esc(imageUrl(institution.image))}" alt="" width="28" height="28">` : ''}<div>${link(entry.label || institution?.organization || '',institution ? '#experience-'+institution.id : '')}${entry.context ? `<span>${esc(entry.context)}</span>` : ''}</div></div><div class="highlight-work">${papers.length ? `<div class="highlight-papers">${papers.map(paper => `<span class="highlight-paper"><a href="#paper-${esc(paper.id)}" title="${esc(paper.title)}">${esc(paper.shortTitle || paper.title)}</a><small class="highlight-venue">${esc([paper.venue,paper.year].filter(Boolean).join(' '))}${/spotlight/i.test(paper.badge || '') ? ' · '+esc(paper.badge) : ''}</small></span>`).join('')}</div>` : ''}${entry.summary ? `<p class="highlight-summary">${esc(entry.summary)}</p>` : ''}${mentors(institution?.mentors, "highlight-mentors")}</div></li>`;
-    }).join('')}</ul></div>${scrollable ? '<p class="highlights-scroll-hint">Scroll for earlier experience ↓</p>' : ''}</div>`;
+    };
+    const shown = scrollable ? entries.slice(0, limit) : entries, rest = scrollable ? entries.slice(limit) : [];
+    return `<div class="intro-highlights" aria-label="Internships and collaborations"><h2>${esc(p.highlightsTitle || 'Internships & collaborations')}</h2><ul>${shown.map(row).join('')}</ul>${rest.length ? `<details class="more"><summary>Earlier</summary><ul>${rest.map(row).join('')}</ul></details>` : ''}</div>`;
   }
 
   const hero = `<section class="hero" id="about" aria-labelledby="about-heading">
@@ -146,22 +148,51 @@
     }).join("")}</div>`;
   }
   function news() {
-    const entries=s.news || [],limit=Number(layout.newsVisible ?? 5),scrollable=limit>0&&entries.length>limit;
-    return `<div class="news-frame"><div class="news-scroll"${scrollable ? ' tabindex="0" role="region" aria-label="Latest news; scroll for earlier entries"' : ''}><ol class="news-list">${entries.map(n => `<li class="news-row"><span class="news-date">${esc(n.date)}</span><div>${n.html}</div></li>`).join("")}</ol></div>${scrollable ? '<div class="news-scroll-tools"><span>Scroll for earlier news</span><div><button type="button" data-news-direction="-1" aria-label="Scroll to newer news">↑</button><button type="button" data-news-direction="1" aria-label="Scroll to older news">↓</button></div></div>' : ''}</div>`;
+    const entries = s.news || [], limit = Math.floor(Number(layout.newsVisible ?? 6)), count = limit > 0 ? limit : entries.length;
+    const list = items => `<ol class="news-list">${items.map(n => `<li class="news-row"><span class="news-date">${esc(n.date)}</span><div>${n.html}</div></li>`).join("")}</ol>`;
+    return list(entries.slice(0, count)) + (entries.length > count ? `<details class="more"><summary>Older news</summary>${list(entries.slice(count))}</details>` : "");
+  }
+  // "William & Mary · Guest Lecture · Apr 2025" -> { when: "Apr 2025", what: "William & Mary · Guest Lecture" }
+  function splitWhen(text) {
+    const parts = String(text || "").split(" · ");
+    const last = parts[parts.length - 1];
+    return parts.length > 1 && /\b(19|20)\d{2}\b/.test(last) ? { when: last, what: parts.slice(0, -1).join(" · ") } : { when: "", what: String(text || "") };
+  }
+  function serviceView() {
+    const row = (when, main, sub = "") => `<div class="cv-row"><span class="cv-when">${when}</span><div><p class="cv-main">${main}</p>${sub ? `<p class="cv-sub">${sub}</p>` : ""}</div></div>`;
+    const block = (id, title, body) => body ? `<section class="cv-block" id="${id}" aria-labelledby="heading-${id}"><h3 id="heading-${id}">${esc(title)}</h3>${body}</section>` : "";
+    const service = (s.service || []).map(g => row(esc(g.role), (g.entries || []).map(esc).join("<br>"))).join("");
+    const honors = (s.honors || []).map(h => row(esc(h.year), esc(h.title), esc(h.detail))).join("");
+    const talks = (s.talks || []).map(t => `<div class="cv-group"><p class="cv-group-title">${esc(t.title)}</p>${(t.events || []).map(e => { const x = splitWhen(e); return row(esc(x.when), esc(x.what)); }).join("")}</div>`).join("");
+    const teaching = (s.teaching || []).map(t => row((t.terms || []).map(esc).join("<br>"), esc(t.title), esc([t.role, t.institution].filter(Boolean).join(" · ")))).join("");
+    return block("academic-service", "Academic Service", service) + block("honors", "Honors & Awards", honors) + block("talks", "Invited Talks", talks) + block("teaching", "Teaching", teaching);
   }
   const renderers = {
     projects: projectMap,
     research: () => `<div class="research-grid">${(s.research || []).map(r => `<article class="research-item"><h3>${esc(r.title)}</h3><p>${esc(r.description)}</p>${resources(r.links)}</article>`).join("")}</div>`,
     news,
     publications: () => `<div class="publication-list">${(s.publications || []).map(publication).join("")}</div>`,
-    experience: () => expandable(s.experience || [], layout.initialExperience, experience, "timeline", "Earlier experience"),
+    experience: () => {
+      // Remote/joint research collaborations are listed apart from positions held.
+      const isCollab = e => /collaboration/i.test(e.role || "");
+      const positions = (s.experience || []).filter(e => !isCollab(e));
+      const collabs = (s.experience || []).filter(isCollab);
+      const collabRow = e => {
+        const papers = (e.publicationIds || []).map(id => (s.publications || []).find(paper => paper.id === id)).filter(Boolean);
+        const people = (e.mentors || []).map(m => link(m.label || m.name || "", m.url)).filter(Boolean);
+        const sub = [people.length ? `with ${people.join(", ")}` : "", papers.map(paper => `<a href="#paper-${esc(paper.id)}" title="${esc(paper.title)}">${esc(paper.shortTitle || paper.title)}</a>`).join(", ")].filter(Boolean).join(" · ");
+        return `<div class="cv-row"${e.id ? ` id="experience-${esc(e.id)}"` : ""}><span class="cv-when">${esc(e.period)}</span><div><p class="cv-main">${esc([e.team, e.organization].filter(Boolean).join(", "))}</p>${sub ? `<p class="cv-sub">${sub}</p>` : ""}</div></div>`;
+      };
+      return expandable(positions, layout.initialExperience, experience, "timeline", "Earlier experience") +
+        (collabs.length ? `<section class="collab-list" aria-labelledby="heading-collaborations"><h3 id="heading-collaborations">Research Collaborations</h3>${collabs.map(collabRow).join("")}</section>` : "");
+    },
     education: () => `<div class="education-grid">${(s.education || []).map(e => `<article class="education-item${e.image ? ' has-education-image' : ''}">${e.image ? `<figure class="education-image"><img src="${esc(imageUrl(e.image))}" alt="${esc(e.imageAlt || e.institution)}" loading="lazy" width="160" height="128" style="object-fit:${e.imageFit === 'cover' ? 'cover' : 'contain'}"></figure>` : ''}<div class="education-content"><div class="education-heading"><h3>${esc(e.institution)}</h3><span class="period">${esc(e.period)}</span></div><p class="degree">${esc(e.degree)}</p>${e.detail ? `<p class="detail">${esc(e.detail)}</p>` : ""}</div></article>`).join("")}</div>`,
-    service: () => `<div class="service-grid"><div>${(s.service || []).map(g => `<div class="service-group"><h3>${esc(g.role)}</h3><ul class="plain-list">${g.entries.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>`).join("")}</div><div><h3>Invited talks</h3>${(s.talks || []).map(t => `<article class="talk"><p class="talk-title">${esc(t.title)}</p><ul class="plain-list">${t.events.map(e => `<li>${esc(e)}</li>`).join("")}</ul></article>`).join("")}</div></div>${!validSections.some(section=>section.id==='teaching') && (s.teaching || []).length ? `<section id="teaching" class="service-teaching" aria-labelledby="heading-teaching"><h3 id="heading-teaching">Teaching</h3>${renderers.teaching()}</section>` : ''}${!validSections.some(section=>section.id==='honors') && (s.honors || []).length ? `<section id="honors" class="service-honors" aria-labelledby="heading-honors"><h3 id="heading-honors">Honors</h3>${renderers.honors()}</section>` : ''}`,
+    service: serviceView,
     teaching: () => `<div class="teaching-list">${(s.teaching || []).map(item => `<article class="teaching-row"><div><h4>${esc(item.title)}</h4><p class="teaching-meta">${esc([item.role,item.institution].filter(Boolean).join(' · '))}</p></div><p class="period">${(item.terms || []).map(esc).join('<br>')}</p></article>`).join('')}</div>`,
     honors: () => `<div class="honors-list">${(s.honors || []).map(h => `<article class="honor-row"><span class="period">${esc(h.year)}</span><div><h3>${esc(h.title)}</h3><p>${esc(h.detail)}</p></div></article>`).join("")}</div>`,
   };
   const sectionMarkup = (section, i, panel = false) => `<section id="${section.id}" class="content-section${panel ? ' view-panel' : ''}"${panel ? ` data-view="${section.id}" role="tabpanel" hidden` : ''} aria-labelledby="${panel && section.nav !== false ? 'tab-' : 'heading-'}${section.id}">
-    <div class="section-heading"><span class="section-number" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span><h2 id="heading-${section.id}">${esc(section.title)}</h2>${section.id === "publications" ? `<span class="section-extra">Papers & preprints</span>` : ""}</div>
+    <div class="section-heading"><span class="section-number" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span><h2 id="heading-${section.id}">${esc(section.title)}</h2></div>
     ${section.description ? `<p class="section-description">${esc(section.description)}</p>` : ""}${renderers[section.id] ? renderers[section.id]() : `<div class="custom-section">${section.html || ""}</div>`}</section>`;
   document.getElementById("main").innerHTML = `<div id="view-about" data-view="about" role="tabpanel" aria-labelledby="tab-about">${hero}${validSections.filter(isHomeSection).map((section,i) => sectionMarkup(section,i)).join('')}</div>${tabSections.map((section,i) => sectionMarkup(section,i,true)).join('')}`;
   const highlightsViewport=document.querySelector('.highlights-scroll');
@@ -183,7 +214,7 @@
     document.fonts?.ready.then(fitNews);
     document.querySelectorAll('[data-news-direction]').forEach(button=>button.addEventListener('click',()=>newsViewport.scrollBy({top:Number(button.dataset.newsDirection)*newsViewport.clientHeight*.8,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})));
   }
-  document.getElementById("footer").innerHTML = `<div class="footer-inner"><div><span class="footer-brand">${esc(p.name)}</span>${esc(p.lab)} · ${esc(p.affiliation)}</div><div class="footer-right">${link("Back to top", "#top")}<br>Updated ${esc(s.meta.updated)}</div></div>`;
+  document.getElementById("footer").innerHTML = `<div class="footer-inner"><div><span class="footer-brand">${esc(p.name)}</span>${esc(p.lab)} · ${esc(p.affiliation)}</div><div class="footer-right">${link("Back to top", "#top")}${s.meta.updated ? `<br>Updated ${esc(s.meta.updated)}` : ""}</div></div>`;
 
   const nav = document.getElementById("navigation");
   const narrowNav = matchMedia('(max-width: 860px)');
