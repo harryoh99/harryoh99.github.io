@@ -3,8 +3,7 @@ window.SITE = {
   "meta": {
     "title": "Jio Oh",
     "description": "Jio Oh, PhD candidate at KAIST. Research in reliable language models, LLM personalization and adaptation, and proactive agents.",
-    "url": "https://www.jiooh.com/",
-    "updated": "October 2026"
+    "url": "https://www.jiooh.com/"
   },
   "layout": {
     "portraitSide": "left",
@@ -13,7 +12,7 @@ window.SITE = {
     "showSectionNumbers": false,
     "stickyHeader": true,
     "initialExperience": 0,
-    "newsVisible": "4",
+    "newsVisible": 6,
     "highlightsVisible": 5
   },
   "sections": [
@@ -153,10 +152,6 @@ window.SITE = {
   "news": [
     {
       "date": "Sep 2026",
-      "html": "New preprint: <a href=\"https://arxiv.org/abs/2609.37267\">Foundations of Proactive Agents</a>. Joint work between KAIST DI Lab and Minnesota NLP, introducing the 3T principles and Proactivity-Gym."
-    },
-    {
-      "date": "Sep 2026",
       "html": "<a href=\"https://arxiv.org/abs/2601.22888\">DialectLLM</a> has been accepted to <strong>NeurIPS 2026</strong>! This work grew out of my internship with the Amazon Alexa International team."
     },
     {
@@ -225,7 +220,7 @@ window.SITE = {
           "url": "https://harryoh99.github.io/foundations_of_proactive_agents/"
         }
       ],
-      "shortTitle": "Proactivity-Gym",
+      "shortTitle": "FoPA",
       "featured": true,
       "id": "proactive-agents"
     },
@@ -774,13 +769,8 @@ window.SITE = {
     },
     {
       "year": "2021",
-      "title": "KAIST Dean’s List",
-      "detail": "KAIST College of Engineering · Fall 2021 · Top 2% in the School of Computing"
-    },
-    {
-      "year": "2021",
-      "title": "KAIST Dean’s List",
-      "detail": "KAIST College of Engineering · Spring 2021 · Top 2% in the School of Computing"
+      "title": "KAIST Dean’s List (Spring, Fall)",
+      "detail": "KAIST College of Engineering · Top 2% in the School of Computing"
     },
     {
       "year": "2020",

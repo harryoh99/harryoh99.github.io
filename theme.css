@@ -1,31 +1,30 @@
-/* Classic theme — edit the colors and dimensions here, or use editor.html. */
+/* Theme: colors, fonts and sizes. */
 :root {
-  --accent: #843a43;
-  --accent-hover: #57232a;
-  --accent-soft: #f7edef;
-  --research-background: #f0f2ec;
-  --ink: #222222;
-  --body: #363636;
-  --muted: #6a6a6a;
-  --line: #dddddd;
+  --accent: #24466e;
+  --accent-hover: #0f2a4d;
+  --accent-soft: #dfe7f1;
+  --link-decoration: none;
+  --link-underline: transparent;
+  --ink: #111111;
+  --body: #2a2a2a;
+  --muted: #6b6b6b;
+  --line: #e3e3e3;
   --paper: #ffffff;
-  --subtle: #f6f6f6;
+  --subtle: #f5f5f5;
   --surface: #ffffff;
-  --warm-accent: #666666;
-  --gold-ink: #843a43;
-  --gold-bg: #ffffff;
+  --warm-accent: #6b6b6b;
 
-  --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  --font-body: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", Arial, sans-serif;
   --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-  --name-font: Georgia, "Times New Roman", serif;
-  --page-width: 1080px;
+  --name-font: var(--font-body);
+  --page-width: 1040px;
   --page-gutter: 32px;
-  --section-gap: 40px;
+  --section-gap: 44px;
   --body-size: 16px;
-  --body-leading: 1.75;
-  --name-size: 2.75rem;
-  --heading-size: 1.65rem;
-  --portrait-width: 206px;
+  --body-leading: 1.7;
+  --name-size: 2.125rem;
+  --heading-size: 1.25rem;
+  --portrait-width: 208px;
   --portrait-ratio: 1 / 1;
   --portrait-position: 45% 42%;
   --radius: 2px;
