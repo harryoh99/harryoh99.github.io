@@ -151,6 +151,10 @@ window.SITE = {
   ],
   "news": [
     {
+      "date": "Dec 2026",
+      "html": "<a href=\"https://arxiv.org/abs/2609.37267\">Foundations of Proactive Agents (FoPA)</a> has been accepted to <strong>ICLR 2027</strong>! Joint work between KAIST DI Lab and Minnesota NLP."
+    },
+    {
       "date": "Sep 2026",
       "html": "<a href=\"https://arxiv.org/abs/2601.22888\">DialectLLM</a> has been accepted to <strong>NeurIPS 2026</strong>! This work grew out of my internship with the Amazon Alexa International team."
     },
@@ -201,9 +205,9 @@ window.SITE = {
         "Steven Euijong Whang",
         "Dongyeop Kang"
       ],
-      "venue": "Preprint",
-      "year": "2026",
-      "badge": "Under review",
+      "venue": "ICLR",
+      "year": "2027",
+      "badge": "Accepted",
       "note": "KAIST DI Lab × Minnesota NLP",
       "summary": "Proposing foundations of Proactive LLM Agents spanning from theoretical backgrounds, system realization, to a multi-day Proactivity-Gym test-bed through Task Capability, Temporal Allocation, and Trust (3T).",
       "links": [
