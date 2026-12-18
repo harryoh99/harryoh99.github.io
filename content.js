@@ -936,7 +936,7 @@ window.SITE = {
     {
       "experienceId": "william-mary",
       "label": "AI Frontier Lab",
-      "context": "William & Mary · Collaboration",
+      "context": "Collaboration",
       "summary": "LLM for Education: From data generation to training for different grade-levels",
       "publicationIds": [
         "classroom-ai"

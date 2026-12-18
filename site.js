@@ -15,10 +15,10 @@
   };
   const imageUrl = value => /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(value || "") ? value : safeUrl(value);
   const resources = (items = []) => items.length ? `<div class="resource-links">${items.map(i => link(i.label, i.url)).join("")}</div>` : "";
-  function mentors(value, className = "mentors", heading = "") {
+  function mentors(value, className = "mentors", heading = "", noun = "Mentor") {
     const list = Array.isArray(value) ? value : String(value || "").split(/,\s*(?:and\s+)?|\s+and\s+|\n/);
     const people = list.map(person => typeof person === "string" ? {label: person.trim(), url: ""} : {label: String(person?.label ?? person?.name ?? "").trim(), url: person?.url || ""}).filter(person => person.label);
-    return people.length ? `<p class="${esc(className)}"><span class="mentor-label">${esc(heading || (people.length === 1 ? "Mentor:" : "Mentors:"))}</span> ${people.map(person => link(person.label, person.url)).join(" · ")}</p>` : "";
+    return people.length ? `<p class="${esc(className)}"><span class="mentor-label">${esc(heading || `${noun}${people.length === 1 ? "" : "s"}:`)}</span> ${people.map(person => link(person.label, person.url)).join(" · ")}</p>` : "";
   }
   const validSections = (s.sections || []).filter(x => x.visible !== false && /^[a-z][a-z0-9-]*$/.test(x.id));
   const p = s.profile;
@@ -96,7 +96,7 @@
     const row = entry => {
       const institution = experienceById.get(entry.experienceId);
       const papers = (entry.publicationIds || []).map(id => papersById.get(id)).filter(Boolean);
-      return `<li class="highlight-row"><div class="highlight-institution">${institution?.image ? `<img src="${esc(imageUrl(institution.image))}" alt="" width="28" height="28">` : ''}<div>${link(entry.label || institution?.organization || '',institution ? '#experience-'+institution.id : '')}${entry.context ? `<span>${esc(entry.context)}</span>` : ''}</div></div><div class="highlight-work">${papers.length ? `<div class="highlight-papers">${papers.map(paper => `<span class="highlight-paper"><a href="#paper-${esc(paper.id)}" title="${esc(paper.title)}">${esc(paper.shortTitle || paper.title)}</a><small class="highlight-venue">${esc([paper.venue,paper.year].filter(Boolean).join(' '))}${/spotlight/i.test(paper.badge || '') ? ' · '+esc(paper.badge) : ''}</small></span>`).join('')}</div>` : ''}${entry.summary ? `<p class="highlight-summary">${esc(entry.summary)}</p>` : ''}${mentors(institution?.mentors, "highlight-mentors")}</div></li>`;
+      return `<li class="highlight-row"><div class="highlight-institution">${institution?.image ? `<img src="${esc(imageUrl(institution.image))}" alt="" width="28" height="28">` : ''}<div>${link(entry.label || institution?.organization || '',institution ? '#experience-'+institution.id : '')}${entry.context ? `<span>${esc(entry.context)}</span>` : ''}</div></div><div class="highlight-work">${papers.length ? `<div class="highlight-papers">${papers.map(paper => `<span class="highlight-paper"><a href="#paper-${esc(paper.id)}" title="${esc(paper.title)}">${esc(paper.shortTitle || paper.title)}</a><small class="highlight-venue">${esc([paper.venue,paper.year].filter(Boolean).join(' '))}${/spotlight/i.test(paper.badge || '') ? ' · '+esc(paper.badge) : ''}</small></span>`).join('')}</div>` : ''}${entry.summary ? `<p class="highlight-summary">${esc(entry.summary)}</p>` : ''}${mentors(institution?.mentors, "highlight-mentors", "", /collaboration/i.test(institution?.role || "") ? "Collaborator" : "Mentor")}</div></li>`;
     };
     const shown = scrollable ? entries.slice(0, limit) : entries, rest = scrollable ? entries.slice(limit) : [];
     return `<div class="intro-highlights" aria-label="Internships and collaborations"><h2>${esc(p.highlightsTitle || 'Internships & collaborations')}</h2><ul>${shown.map(row).join('')}</ul>${rest.length ? `<details class="more"><summary>Earlier</summary><ul>${rest.map(row).join('')}</ul></details>` : ''}</div>`;
