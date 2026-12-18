@@ -441,29 +441,6 @@ window.SITE = {
   ],
   "experience": [
     {
-      "period": "Mar 2023 — Present",
-      "organization": "KAIST",
-      "team": "Data Intelligence Lab",
-      "role": "Research Assistant",
-      "location": "Daejeon, South Korea",
-      "description": "",
-      "mentors": [
-        {
-          "label": "Steven Euijong Whang",
-          "url": "https://sites.google.com/view/whanglab/professor"
-        }
-      ],
-      "image": "assets/experience/kaist.png",
-      "imageAlt": "KAIST Data Intelligence Lab logo",
-      "imageFit": "contain",
-      "id": "kaist-di",
-      "publicationIds": [
-        "proactive-agents",
-        "talking-with-tables",
-        "erbench"
-      ]
-    },
-    {
       "period": "May 2026 — Present",
       "organization": "University of Minnesota",
       "team": "Minnesota NLP",
@@ -626,29 +603,6 @@ window.SITE = {
       "imageAlt": "Georgia Institute of Technology logo",
       "imageFit": "contain",
       "id": "georgia-tech",
-      "publicationIds": []
-    },
-    {
-      "period": "Jul — Aug 2021",
-      "organization": "KAIST",
-      "team": "Data Intelligence Lab",
-      "role": "Undergraduate Researcher",
-      "location": "Daejeon, South Korea",
-      "description": "",
-      "mentors": [
-        {
-          "label": "Yuji Roh",
-          "url": "https://www.yujiroh.com/"
-        },
-        {
-          "label": "Steven Euijong Whang",
-          "url": "https://sites.google.com/view/whanglab/professor"
-        }
-      ],
-      "image": "assets/experience/kaist-research.png",
-      "imageAlt": "KAIST Data Intelligence Lab logo",
-      "imageFit": "contain",
-      "id": "kaist-di-undergrad",
       "publicationIds": []
     },
     {
