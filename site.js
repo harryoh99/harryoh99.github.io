@@ -118,7 +118,7 @@
   }
   function publication(item) {
     const authors = (item.authors || []).map(name => name.replace(/\*/g, "") === p.name ? `<strong>${esc(name)}</strong>` : esc(name)).join(", ");
-    return `<article class="publication${item.featured ? " featured" : ""}"${item.id ? ` id="paper-${esc(item.id)}"` : ""}><div class="pub-meta"><span class="pub-venue${/preprint|arxiv/i.test(item.venue || "") ? " is-preprint" : ""}">${esc([item.venue, item.year].filter(Boolean).join(" "))}</span>${item.badge && !/^accepted$/i.test(item.badge) ? `<span class="badge${/spotlight|oral/i.test(item.badge) ? " spotlight" : ""}">${esc(item.badge)}</span>` : ""}${item.shortTitle ? `<span class="pub-short-title">${esc(item.shortTitle)}</span>` : ""}</div>
+    return `<article class="publication${item.featured ? " featured" : ""}"${item.id ? ` id="paper-${esc(item.id)}"` : ""}><div class="pub-meta"><span class="pub-venue${/preprint|arxiv/i.test(item.venue || "") ? " is-preprint" : ""}"><span class="pub-venue-name">${esc([item.venue, item.year].filter(Boolean).join(" "))}</span>${item.badge && !/^accepted$/i.test(item.badge) ? `<span class="pub-venue-badge">${esc(item.badge)}</span>` : ""}</span>${item.shortTitle ? `<span class="pub-short-title">${esc(item.shortTitle)}</span>` : ""}</div>
       <div class="pub-content"><h3>${link(item.title, item.links?.[0]?.url)}</h3>${item.previousTitle ? `<div class="pub-previous-title"><span>Previous title: ${link(item.previousTitle, item.previousTitleUrl)}</span>${resources(item.previousTitleLinks)}</div>` : ""}<p class="authors">${authors}</p>${item.summary ? `<p class="pub-summary">${esc(item.summary)}</p>` : ""}${resources(item.links)}</div></article>`;
   }
   function experience(e) {
