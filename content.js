@@ -468,6 +468,10 @@ window.SITE = {
       "description": "",
       "mentors": [
         {
+          "label": "Young-Jun Lee",
+          "url": "https://passing2961.github.io/"
+        },
+        {
           "label": "Dongyeop Kang",
           "url": "https://dykang.github.io/"
         }
@@ -932,7 +936,7 @@ window.SITE = {
     {
       "experienceId": "william-mary",
       "label": "AI Frontier Lab",
-      "context": "William & Mary · Collaboration",
+      "context": "Collaboration",
       "summary": "LLM for Education: From data generation to training for different grade-levels",
       "publicationIds": [
         "classroom-ai"
