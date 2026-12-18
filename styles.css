@@ -124,7 +124,9 @@ details.more[open] > summary { margin-bottom: 6px; }
 .pub-meta .pub-venue { display: inline-block; max-width: 100%; padding: 2px 8px; border-radius: 3px; color: var(--accent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent); font-size: .75rem; font-weight: 600; line-height: 1.5; letter-spacing: .01em; }
 .pub-meta .pub-venue.is-preprint { background: transparent; color: var(--muted); box-shadow: inset 0 0 0 1px #cfcfcf; font-weight: 500; }
 .pub-meta .badge { margin-top: 6px; color: var(--muted); font-size: .75rem; }
-.pub-meta .badge.spotlight { color: var(--accent); font-weight: 600; }
+/* Awards (Spotlight, Oral): the one place the warm color appears. */
+.pub-meta .badge.spotlight, .highlight-venue .spotlight { color: var(--award); font-weight: 700; }
+.pub-meta .badge.spotlight::before, .highlight-venue .spotlight::before { content: "\2605\00a0"; }
 .pub-short-title { color: var(--ink); font-weight: 600; font-size: .875rem; margin-top: 8px; }
 .publication h3 { font-size: 1.0625rem; font-weight: 600; line-height: 1.45; }
 .publication h3 a { color: var(--ink); text-decoration: none; }
