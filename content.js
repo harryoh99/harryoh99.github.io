@@ -229,7 +229,7 @@ window.SITE = {
       "id": "proactive-agents"
     },
     {
-      "title": "DialectLLM: A Dialect-Aware Dialog[ue] Framework Beyond Standard American English",
+      "title": "DialectLLM: A Dialect-Aware Dialog[ue] Generation Framework Beyond Standard American English",
       "authors": [
         "Jio Oh",
         "Paul Vicinanza",
@@ -244,6 +244,10 @@ window.SITE = {
       "note": "Amazon",
       "summary": "Dialect-aware conversational data generation framework partnering with linguists across the world spanning syntax, orthography, and morphosyntax variation along with benchmarking and post-training",
       "links": [
+        {
+          "label": "Conference",
+          "url": "https://neurips.cc/virtual/2026/loc/sydney/poster/153135"
+        },
         {
           "label": "arXiv",
           "url": "https://arxiv.org/abs/2601.22888"
