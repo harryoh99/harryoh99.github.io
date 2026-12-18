@@ -468,6 +468,10 @@ window.SITE = {
       "description": "",
       "mentors": [
         {
+          "label": "Young-Jun Lee",
+          "url": "https://passing2961.github.io/"
+        },
+        {
           "label": "Dongyeop Kang",
           "url": "https://dykang.github.io/"
         }
