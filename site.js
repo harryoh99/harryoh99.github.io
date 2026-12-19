@@ -118,7 +118,7 @@
   }
   function publication(item) {
     const authors = (item.authors || []).map(name => name.replace(/\*/g, "") === p.name ? `<strong>${esc(name)}</strong>` : esc(name)).join(", ");
-    return `<article class="publication${item.featured ? " featured" : ""}"${item.id ? ` id="paper-${esc(item.id)}"` : ""}><div class="pub-meta"><span class="pub-venue${/preprint|arxiv/i.test(item.venue || "") ? " is-preprint" : ""}">${esc([item.venue, item.year].filter(Boolean).join(" "))}</span>${item.badge && !/^accepted$/i.test(item.badge) ? `<span class="badge${/spotlight|oral/i.test(item.badge) ? " spotlight" : ""}">${esc(item.badge)}</span>` : ""}${item.shortTitle ? `<span class="pub-short-title">${esc(item.shortTitle)}</span>` : ""}</div>
+    return `<article class="publication${item.featured ? " featured" : ""}"${item.id ? ` id="paper-${esc(item.id)}"` : ""}><div class="pub-meta"><span class="pub-venue${/preprint|arxiv/i.test(item.venue || "") ? " is-preprint" : ""}">${esc([item.venue, item.year].filter(Boolean).join(" "))}</span>${item.badge && !/^accepted$/i.test(item.badge) ? `<span class="badge${/spotlight|oral/i.test(item.badge) ? " spotlight" : ""}">${esc(item.badge)}</span>` : ""}${item.shortTitle ? `<span class="pub-short-title">${esc(item.shortTitle)}</span>` : ""}${pubThumb(item)}</div>
       <div class="pub-content"><h3>${link(item.title, item.links?.[0]?.url)}</h3>${item.previousTitle ? `<div class="pub-previous-title"><span>Previous title: ${link(item.previousTitle, item.previousTitleUrl)}</span>${resources(item.previousTitleLinks)}</div>` : ""}<p class="authors">${authors}</p>${item.summary ? `<p class="pub-summary">${esc(item.summary)}</p>` : ""}${resources(item.links)}</div></article>`;
   }
   function experience(e) {
@@ -157,6 +157,15 @@
     const parts = String(text || "").split(" · ");
     const last = parts[parts.length - 1];
     return parts.length > 1 && /\b(19|20)\d{2}\b/.test(last) ? { when: last, what: parts.slice(0, -1).join(" · ") } : { when: "", what: String(text || "") };
+  }
+  // Figure (or video poster) under a paper's venue; the viewer below opens it large.
+  function pubThumb(item) {
+    const name = item.shortTitle || item.title || "paper";
+    if (item.video) {
+      const poster = item.poster || item.thumbnail || "";
+      return `<button type="button" class="pub-thumb is-video" data-video="${esc(item.video)}" data-poster="${esc(poster)}" aria-label="Play video: ${esc(name)}">${poster ? `<img src="${esc(poster)}" alt="" loading="lazy">` : ""}<span class="pub-thumb-play" aria-hidden="true"></span></button>`;
+    }
+    return item.thumbnail ? `<button type="button" class="pub-thumb" data-image="${esc(item.thumbnail)}" aria-label="Enlarge figure: ${esc(name)}"><img src="${esc(item.thumbnail)}" alt="Figure from ${esc(name)}" loading="lazy"></button>` : "";
   }
   function serviceView() {
     const row = (when, main, sub = "") => `<div class="cv-row"><span class="cv-when">${when}</span><div><p class="cv-main">${main}</p>${sub ? `<p class="cv-sub">${sub}</p>` : ""}</div></div>`;
@@ -280,4 +289,35 @@
     window.addEventListener('hashchange',()=>navigate(location.hash || '#about',{history:false}));
     navigate(location.hash || '#about',{history:false,scroll:Boolean(location.hash)});
   }
+})();
+
+// Viewer for publication thumbnails: a figure opens large, a video plays.
+(() => {
+  let dialog;
+  const close = () => { const video = dialog && dialog.querySelector("video"); if (video) video.pause(); if (dialog && dialog.open) dialog.close(); };
+  function open(button) {
+    if (!dialog) {
+      dialog = document.createElement("dialog");
+      dialog.className = "viewer";
+      dialog.innerHTML = '<button type="button" class="viewer-close" aria-label="Close">&times;</button><div class="viewer-body"></div>';
+      document.body.appendChild(dialog);
+      dialog.addEventListener("click", event => { if (event.target === dialog || event.target.closest(".viewer-close")) close(); });
+      dialog.addEventListener("close", () => { dialog.querySelector(".viewer-body").replaceChildren(); document.documentElement.classList.remove("viewer-open"); });
+    }
+    let media;
+    if (button.dataset.video) {
+      media = document.createElement("video");
+      media.src = button.dataset.video;
+      if (button.dataset.poster) media.poster = button.dataset.poster;
+      media.controls = true; media.autoplay = true; media.playsInline = true;
+    } else {
+      media = document.createElement("img");
+      media.src = button.dataset.image;
+      media.alt = button.querySelector("img")?.alt || "";
+    }
+    dialog.querySelector(".viewer-body").replaceChildren(media);
+    document.documentElement.classList.add("viewer-open");
+    dialog.showModal();
+  }
+  document.addEventListener("click", event => { const button = event.target.closest(".pub-thumb"); if (button) { event.preventDefault(); open(button); } });
 })();
