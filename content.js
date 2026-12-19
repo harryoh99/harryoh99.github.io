@@ -152,7 +152,7 @@ window.SITE = {
   "news": [
     {
       "date": "Dec 2026",
-      "html": "<a href=\"https://arxiv.org/abs/2609.37267\">Foundations of Proactive Agents (FoPA)</a> has been accepted to <strong>ICLR 2027</strong>! Joint work between KAIST DI Lab and Minnesota NLP."
+      "html": "<a href=\"https://arxiv.org/abs/2609.37267\">Foundations of Proactive Agents</a> has been accepted to <strong>ICLR 2027</strong>! Joint work between KAIST DI Lab and Minnesota NLP."
     },
     {
       "date": "Sep 2026",
@@ -224,9 +224,10 @@ window.SITE = {
           "url": "https://harryoh99.github.io/foundations_of_proactive_agents/"
         }
       ],
-      "shortTitle": "FoPA",
+      "shortTitle": "Foundations of Proactive Agents",
       "featured": true,
-      "id": "proactive-agents"
+      "id": "proactive-agents",
+      "thumbnail": "assets/thumbs/proactive-agents.webp"
     },
     {
       "title": "DialectLLM: A Dialect-Aware Dialog[ue] Generation Framework Beyond Standard American English",
@@ -263,7 +264,8 @@ window.SITE = {
       ],
       "shortTitle": "DialectLLM",
       "featured": true,
-      "id": "dialectllm"
+      "id": "dialectllm",
+      "thumbnail": "assets/thumbs/dialectllm.webp"
     },
     {
       "title": "Classroom AI: Large Language Models as Grade-Specific Teachers",
@@ -298,7 +300,8 @@ window.SITE = {
       ],
       "shortTitle": "Classroom AI",
       "featured": true,
-      "id": "classroom-ai"
+      "id": "classroom-ai",
+      "thumbnail": "assets/thumbs/classroom-ai.webp"
     },
     {
       "title": "Talking with Tables for Better LLM Factual Data Interactions",
@@ -330,6 +333,7 @@ window.SITE = {
       "shortTitle": "Talking with Tables",
       "featured": false,
       "id": "talking-with-tables",
+      "thumbnail": "assets/thumbs/talking-with-tables.webp",
       "previousTitle": "Better Think with Tables: Tabular Structures Enhance LLM Comprehension for Data-Analytics Requests",
       "previousTitleUrl": "https://arxiv.org/abs/2412.17189v3",
       "previousTitleLinks": [
@@ -373,7 +377,8 @@ window.SITE = {
       ],
       "shortTitle": "ERBench",
       "featured": true,
-      "id": "erbench"
+      "id": "erbench",
+      "thumbnail": "assets/thumbs/erbench.webp"
     },
     {
       "title": "Development and validation of a deep learning-based automatic segmentation model for assessing intracranial volume: comparison with NeuroQuant, FreeSurfer, and SynthSeg",
@@ -407,7 +412,8 @@ window.SITE = {
       ],
       "shortTitle": "Intracranial volume segmentation",
       "featured": false,
-      "id": "medical-imaging"
+      "id": "medical-imaging",
+      "thumbnail": "assets/thumbs/medical-imaging.webp"
     },
     {
       "title": "“Good Enough!”: Flexible Goal Achievement with Margin-based Outcome Evaluation",
@@ -436,7 +442,8 @@ window.SITE = {
       ],
       "shortTitle": "Good Enough!",
       "featured": false,
-      "id": "good-enough"
+      "id": "good-enough",
+      "thumbnail": "assets/thumbs/good-enough.webp"
     }
   ],
   "experience": [
