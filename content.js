@@ -227,7 +227,9 @@ window.SITE = {
       "shortTitle": "Foundations of Proactive Agents",
       "featured": true,
       "id": "proactive-agents",
-      "thumbnail": "assets/thumbs/proactive-agents.webp"
+      "thumbnail": "assets/thumbs/proactive-agents.webp",
+      "video": "assets/video/foundations-of-proactive-agents.mp4",
+      "poster": "assets/thumbs/proactive-agents-poster.webp"
     },
     {
       "title": "DialectLLM: A Dialect-Aware Dialog[ue] Generation Framework Beyond Standard American English",
