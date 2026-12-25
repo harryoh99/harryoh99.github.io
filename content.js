@@ -222,7 +222,7 @@ window.SITE = {
         },
         {
           "label": "Website",
-          "url": "https://harryoh99.github.io/foundations_of_proactive_agents/"
+          "url": "https://harryoh99.github.io/FoPA/"
         }
       ],
       "shortTitle": "Foundations of Proactive Agents",
